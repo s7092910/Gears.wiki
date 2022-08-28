@@ -55,7 +55,7 @@ You can have multiple Tabs, which each Tab being able to have multiple Categorie
 
 The structure of the ModSettings.xml is fairly straight forward. As with all xml, it requires a root element. For the ModSettings.xml, the root element is `<ModSettings>`. As laid out in the Settings Structure section, the structure of the ModSettings.xml is the same. 
 
-#### <Tab>
+#### `<Tab>`
 
 The `<Tab>` element reflects the Tab item in the ModSettings structure. It is used to define a tab and is used like this
 
@@ -67,7 +67,7 @@ The `<Tab>` element reflects the Tab item in the ModSettings structure. It is us
 
 The `name` attribute, must be unique for that tab. Other tabs can not share the same name.
 
-#### <Category>
+#### `<Category>`
 
 The `<Category>` element reflects the Category item. It is used to group a bunch of Settings together in a Tab. The usage is shown below. Its parent must be a `<Tab>` and can only contain Settings.
 
