@@ -53,7 +53,9 @@ You can have multiple Tabs, which each Tab being able to have multiple Categorie
 
 ### Creating the ModSettings.xml
 
-The structure of the ModSettings.xml is fairly straight forward. As with all xml, it requires a root element. For the ModSettings.xml, the root element is `<ModSettings>`. As laid out in the Settings Structure section, the structure of the ModSettings.xml is the same. 
+The structure of the ModSettings.xml is fairly straight forward. As with all xml, it requires a root element. For the ModSettings.xml, the root element is `<ModSettings>`. As laid out in the Settings Structure section, the structure of the ModSettings.xml is the same. This file what is used to load existing saved settings and is saved to when settings are changed by users in game.
+
+> The ModSettings.xml must be placed in the same location as the ModInfo.xml.
 
 #### `<Tab>`
 
@@ -65,7 +67,7 @@ The `<Tab>` element reflects the Tab item in the ModSettings structure. It is us
 </Tab>
 ```
 
-The `name` attribute, must be unique for that tab. Other tabs can not share the same name.
+* The `name` attribute, must be unique for that tab. Other tabs can not share the same name.
 
 #### `<Category>`
 
@@ -79,7 +81,110 @@ The `<Category>` element reflects the Category item. It is used to group a bunch
 
 Like Tab, the `name` attribute must be unique for that Category within the tab. So no two Categories inside a single Tab can share the same name. While two Categories in two different Tabs can share the same name. 
 
-The `displayKey` attribute defines the Localization key in the `Localization.txt` for the related text when the name of the Category is to be displayed to the user, for example in the Mod Settings Window. If this is left blank, the text to be displayed falls back to the Category's name. If the key is not found in the `Localization.txt`, it will display the text inside the attribute.
+* The `displayKey` attribute defines the Localization key in the `Localization.txt` for the related text when the name of the Category is to be displayed to the user, for example in the Mod Settings Window. If this is left blank, the text to be displayed falls back to the Category's name. If the key is not found in the `Localization.txt`, it will display the text inside the attribute.
 
-The `tooltipKey` attribute like the `displayKey` attribute is the Localization key in the `Localization.txt`. This text is displayed when a user hovers their mouse over the Category inside the Mod Settings Window.
+* The `tooltipKey` attribute like the `displayKey` attribute is the Localization key in the `Localization.txt`. This text is displayed when a user hovers their mouse over the Category inside the Mod Settings Window.
+
+#### The Settings
+
+As explained earlier on this page, there are 4 different Settings that can be used. Each setting has its own xml element inside the ModSettings.xml. 
+
+There are 3 attributes that are share between all the xml elements for each type of setting. These attributes are shown below and how they are used are below.
+
+```xml
+<... name="" displayKey="" tooltipKey="" ...>
+```
+
+Each Setting inside a Category must have a unique name, while two Settings in two different Categories can share the same name.
+
+* The `displayKey` attribute defines the Localization key in the `Localization.txt` for the related text when the name of the Setting is to be displayed to the user, for example in the Mod Settings Window. If this is left blank, the text to be displayed falls back to the Setting's name. If the key is not found in the `Localization.txt`, it will display the text inside the attribute.
+
+* The `tooltipKey` attribute like the `displayKey` attribute is the Localization key in the `Localization.txt`. This text is displayed when a user hovers their mouse over the Setting's display name inside the Mod Settings Window.
+
+Now 3 of the 4 Settings, Selector, Slider and Switch also share two more attribute inside their xml element. They are as followed.
+
+```xml
+<... name="" value="" defaultValue="" ...>
+```
+
+* The `value` attribute is the currently saved value for the setting. This will change if the user selects a different value for the setting in game.
+
+* The `defaultValue` attribute is the value that the setting defaults to when the user selects the default button in the Mod Setting Window.
+
+##### `<Selector>`
+
+```xml
+<Selector name="" displayKey="" tooltipKey="" value="" defaultValue="" wrap="">
+  ...
+</Selector>
+```
+
+* The `Selector` element has an additional attribute, `wrap`, this attribute sets if the Selector should wrap the List of values in its UI element. If this attribute is not there, it defaults to false.
+
+The Selector also allows a few `<Property>` elements inside it. You can learn more about the available `<Property>` elements later in this page.
+
+#### `<Slider>`
+
+```xml
+<Slider name="" displayKey="" tooltipKey="" value="" defaultValue="">
+  ...
+</Slider>
+```
+
+The `<Slider>` element is similar to the `<Selector>` element, but there is no `wrap` attribute. It also has a few `<Property>` elements that can be placed inside the `<Slider>` element.
+
+#### `<Switch>`
+
+```xml
+<Switch name="" displayKey="" tooltipKey="" value="" defaultValue="" leftValue="" rightValue="" />
+```
+
+* The `leftValue` attribute is the leftValue in the Switch. This will also be the text for the left part of the switch that is displayed to the user in the Switch. 
+
+*The `rightValue`attribute is the rightValue in the Switch. This will also be the text for the right part of the switch that is displayed to the user in the Switch.
+
+#### `<Binding>`
+
+```xml
+<Binding name="" displayKey="" tooltipKey="" />
+```
+
+There are no additional attributes for the `<Binding>` element.
+
+#### `<Property>`
+
+Both the Selector and Slider allow `<Property>` elements that add additional information for the Setting.
+
+**Selector and Slider shared `<Property>`s**
+
+```xml
+<Property type="incrementalValuesInt" increment="" minValue="" maxValue=""/>
+<Property type="incrementalValuesFloat" increment="" minValue="" maxValue=""/>
+<Property type="formatter" formatString="" />
+```
+
+* The `incrementalValuesInt` property allows setting the min, max and incremental values as Ints for the allowed values for the setting. For example, if min = 0, max = 10, and increment is set to 10. If used in the `<Selector>` element, the allowed values will be 0,2,4,6,8,10. While if used in the `<Slider>` element, the allowed values will be from 0 to 10, with the arrows on the side will increment the value by 2.
+
+* The `incrementalValuesFloat` property is similar to the `incrementalValuesInt`, but is for Float values.
+
+Only one of these two properties can be in a Setting at a time.
+
+* The `formatter` property sets the string that is used to format the number values set in the `incrementalValuesInt` or `incrementalValuesFloat` properties.
+
+**Selector Only `<Property>`**
+```xml
+<Property type="arrayValues" allowedValues=","/>
+```
+
+* The `arrayValues` property allows you to enter an array of strings for the Selector. Each element in the array is separated by the `,` character. This property can be used in place of the `incrementalValuesInt` or `incrementalValuesFloat` properties.
+
+
+### ModSettings Class
+
+This is the C# representation of the ModSettings. Each `GearsMod` has an instance of `ModSettings`, which is unique for each mod. The `ModSettings` allows the creation of new Tabs and well as Getting existing Tabs.
+
+#### Getting A Existing Tab
+
+`
+
 
