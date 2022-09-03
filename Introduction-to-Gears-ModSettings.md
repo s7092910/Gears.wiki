@@ -179,116 +179,116 @@ Only one of these two properties can be in a Setting at a time.
 * The `arrayValues` property allows you to enter an array of strings for the Selector. Each element in the array is separated by the `,` character. This property can be used in place of the `incrementalValuesInt` or `incrementalValuesFloat` properties.
 
 
-### ModSettings Class
+### IModSettings interface
 
-This is the C# representation of the ModSettings. Each `GearsMod` has an instance of `ModSettings`, which is unique for each mod. The `ModSettings` allows the creation of new Tabs and well as Getting existing Tabs. Like the ModSettings.xml, there are C# classes that represent the Tabs, Categories and Settings. They are as followed.
+This is the C# representation of the ModSettings. Each `IGearsMod` has an instance of `IModSettings`, which is unique for each mod. The `IModSettings` allows the creation of new Tabs and well as Getting existing Tabs. Like the ModSettings.xml, there are C# classes that represent the Tabs, Categories and Settings. They are as followed.
 
-* Tab - `ModSettingsTab`
-* Category - `ModSettingsCategory` inherits from `ModSetting`
-* Setting - `ModSetting`
+* Tab - `IModSettingsTab`
+* Category - `IModSettingsCategory` inherits from `IModSetting`
+* Setting - `IModSetting`
 
-For each type of setting, they all directly or indirectly inherit from the `ModSetting` class. There is a class called `ModValueSetting` that has behaviours set for Settings that have a value attached to them. Here are the following C# classes representing each type of Setting. The `ModValueSetting` inherits from the `ModSetting` class.
+For each type of setting, they all directly or indirectly inherit from the `IModSetting` interface. There is a interface called `IModValueSetting` that has behaviours set for Settings that have a value attached to them. Here are the following C# classes representing each type of Setting. The `IModValueSetting` inherits from the `IModSetting` class.
 
-* Selector - `SelectorSetting` inherits from `ModValueSetting`
-* Slider - `SliderSetting` inherits from `ModValueSetting`
-* Switch - `SwitchSetting` inherits from `ModValueSetting`
-* Binding - `ControlBindingSetting` inherits from `ModSetting`
+* Selector - `ISelectorSetting` inherits from `IModValueSetting`
+* Slider - `ISliderSetting` inherits from `IModValueSetting`
+* Switch - `ISwitchSetting` inherits from `IModValueSetting`
+* Binding - `IControlBindingSetting` inherits from `IModSetting`
 
 #### Getting a Tab
 
-The `ModSettings` includes two methods to get `ModSettingTab`s that belong to that `ModSettings`
+The `IModSettings` includes two methods to get `IModSettingTab`s that belong to that `IModSettings`
 
 ```csharp 
-ModSettingsTab GetTab(string name)
-List<ModSettingsTab> GetTabs()
+IModSettingsTab GetTab(string name)
+List<IModSettingsTab> GetTabs()
 ```
 
-The first method uses the name of the tab to get it, while the second method gets all the tabs that the ModSettings has.
+The first method uses the name of the tab to get it, while the second method gets all the tabs that the IModSettings has.
 
 #### Creating a New Tab
 
-The ModSettings includes the following method to create a new tab in the ModSettings. As with the ModSettings.xml, the name must be unqiue for the new tab.
+The IModSettings includes the following method to create a new tab in the IModSettings. As with the ModSettings.xml, the name must be unique for the new tab.
 
 ```csharp 
-ModSettingsTab AddTab(string name)
+IModSettingsTab AddTab(string name)
 ```
 
 #### Getting a Category
 
-Once you have a `ModSettingsTab`, there two methods in `ModSettingsTab` to get an existing `ModSettingsCategory`.
+Once you have a `IModSettingsTab`, there two methods in `IModSettingsTab` to get an existing `IModSettingsCategory`.
 
 ```csharp 
-ModSettingsCategory GetCategory(string categoryName)
-List<ModSettingsCategory> GetAllCategories()
+IModSettingsCategory GetCategory(string categoryName)
+List<IModSettingsCategory> GetAllCategories()
 ```
 The first method uses the name of the category to get it, while the second method gets all the category that the `ModSettingsTab` has.
 
 #### Creating a New Category
 
-The ModSettingsTab includes the following method to create a new category in the ModSettingsTab. As with the ModSettings.xml, the name must be unqiue for the new Category in the Tab.
+The IModSettingsTab includes the following method to create a new category in the IModSettingsTab. As with the ModSettings.xml, the name must be unique for the new Category in the Tab.
 
 ```csharp 
-ModSettingsCategory CreateCategory(string categoryName, string displayName)
+IModSettingsCategory CreateCategory(string categoryName, string displayName)
 ```
 
 #### Getting a Setting
 
-Once you have a `ModSettingsCategory`, there three methods in `ModSettingsCategory` to get an existing `ModSetting`.
+Once you have a `IModSettingsCategory`, there three methods in `IModSettingsCategory` to get an existing `IModSetting`.
 
 ```csharp 
-ModSetting GetSetting(string name)
-T GetSetting<T>(string name) where T : ModSetting
-List<ModSetting> GetAllSettings()
+IModSetting GetSetting(string name)
+T GetSetting<T>(string name) where T : IModSetting
+List<IModSetting> GetAllSettings()
 ```
-The first method uses the name of the setting to get it. The second method doing the same thing, but allows setting the type of the setting that should be returned. If the ModSetting is not of the type to be returned, null will be returned.
+The first method uses the name of the setting to get it. The second method doing the same thing, but allows setting the type of the setting that should be returned. If the IModSetting is not of the type to be returned, null will be returned.
 
-Both `ModSettingsCategory` and `ModSettingsTab`, there is an option to be able to get all the `ModSetting` instances in each Category and in each Tab.
+Both `IModSettingsCategory` and `IModSettingsTab`, there is an option to be able to get all the `IModSetting` instances in each Category and in each Tab.
 
 #### Creating a New Setting
 
-The ModSettingsCategory includes the following method to create a new `ModSetting`. As with the ModSettings.xml, the name must be unqiue for the new Setting in the Category. T is the type of the `ModSetting`
+The IModSettingsCategory includes the following method to create a new `IModSetting`. As with the ModSettings.xml, the name must be unqiue for the new Setting in the Category. T is the type of the `IModSetting`
 
 ```csharp 
-T CreateSetting<T>(string name, string displayKey) where T : ModSetting
+T CreateSetting<T>(string name, string displayKey) where T : IModSetting
 ```
 
 #### Adding Setting Change Listeners
 
-The `ModSetting` class has an event field `OnSettingChanged` that is used to notify all event delegate when a setting has been changed. It is fairly easy to add an event delegate, you can see an example below.
+The `IModSetting` interface has an event field `OnSettingChanged` that is used to notify all event delegate when a setting has been changed. It is fairly easy to add an event delegate, you can see an example below.
 
 ```csharp
 setting.OnSettingChanged += ValueSetting_OnSettingChanged;
 ```
 ```csharp
-        private void ValueSetting_OnSettingChanged(ModSetting setting, string newValue)
-        {
-            ...
-        }
+private void ValueSetting_OnSettingChanged(ModSetting setting, string newValue)
+{
+  ...
+}
 ```
 
-The ModSetting that has the changed value is passed in to the event delegate along with the newValue as a string.
+The IModSetting that has the changed value is passed in to the event delegate along with the newValue as a string.
 
-#### Getting the Current Value from a ModSetting
+#### Getting the Current Value from a IModSetting
 
-Only a Setting that inherits from `ModValueSetting` has a current value tied to it. So `SelectorSetting`, `SliderSetting`, and `SwitchSetting` all have access to a field called `CurrentValue`. That field holds the current value as a string associated with the Setting.
+Only a Setting that inherits from `IModValueSetting` has a current value tied to it. So `ISelectorSetting`, `ISliderSetting`, and `ISwitchSetting` all have access to a field called `CurrentValue`. That field holds the current value as a string associated with the Setting.
 
-#### Special Case: `ControlBindingSetting`
+#### Special Case: `IControlBindingSetting`
 
-The `ControlBindingSetting` is a special use case compared to the other settings. The Binding Setting incorporates the Input system that 7 Days to Die uses, which is [InControl](https://www.gallantgames.com/pages/incontrol-introduction). The `ControlBindingSetting` requires a `PlayerAction` to be tied to it for users to be able to change what binding is tied to the `PlayerAction` with Gears.
+The `IControlBindingSetting` is a special use case compared to the other settings. The Binding Setting incorporates the Input system that 7 Days to Die uses, which is [InControl](https://www.gallantgames.com/pages/incontrol-introduction). The `ControlBindingSetting` requires a `PlayerAction` to be tied to it for users to be able to change what binding is tied to the `PlayerAction` with Gears.
 
-The `ControlBindingSetting`'s `PlayerAction`, is a property field in the `ControlBindingSetting`. An example below shows how to set the `PlayerAction` for a `ControlBindingSetting`.
+The `IControlBindingSetting`'s `PlayerAction`, is a property field in the `IControlBindingSetting`. An example below shows how to set the `PlayerAction` for a `IControlBindingSetting`.
 
 ```csharp
   controlBindingSetting.PlayerAction = playerAction
 ```
 
-The `ControlBindingSetting` still informs the `OnSettingChanged` event delegate for the `ControlBindingSetting`.
+The `IControlBindingSetting` still informs the `OnSettingChanged` event delegate for the `IControlBindingSetting`.
 
 ### Saving your Mod's ModSettings 
 
 Gears automatically saves your mod's settings whenever a user changes a setting, when it happens, the `OnSettingChanged` event delegate for any setting that has changed will be invoked.
 
-Otherwise it is possible to manually have `ModSettings` to save all the settings to the ModSettings.xml.
+Otherwise it is possible to manually have `IModSettings` to save all the settings to the ModSettings.xml.
 
 ```csharp
 modSettings.SaveSettings()
@@ -298,4 +298,4 @@ Invoking `SaveSettings()` on your instance of `ModSettings` will cause the `ModS
 
 > **Note**
 >
-> Because of the `ControlBindingSetting` using `InControl`, Gears does not currently support saving and loading any `PlayerAction`s or `PlayerActionSet`s that are tied to a `ControlBindingSetting`. It is up to the mod adding support to load and save the binding changes at the moment. This is why `ControlBindingSetting` still invokes the `OnSettingChanged` event delegate, so you can save the `PlayerActionSet` that the `PlayerAction` belongs to. 
+> Because of the `IControlBindingSetting` using `InControl`, Gears does not currently support saving and loading any `PlayerAction`s or `PlayerActionSet`s that are tied to a `IControlBindingSetting`. It is up to the mod adding support to load and save the binding changes at the moment. This is why `IControlBindingSetting` still invokes the `OnSettingChanged` event delegate, so you can save the `PlayerActionSet` that the `PlayerAction` belongs to. 
