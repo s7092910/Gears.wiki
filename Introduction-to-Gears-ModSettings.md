@@ -1,4 +1,4 @@
-With Gears, it is possible to add Settings to your mod that users can change in the game. There are two components to the ModSettings feature in Gears. First is the `ModSettings.xml` and the `ModSettings` instance attached to your `GearsMod` instance.  
+With Gears, it is possible to add Settings to your mod that users can change in the game. There are two components to the ModSettings feature in Gears. First is the `ModSettings.xml` and the `IModSettings` instance attached to your `IGearsMod` instance.  
 
 ### Type of Settings
 
