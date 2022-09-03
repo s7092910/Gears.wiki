@@ -5,9 +5,9 @@ The IGearsModApi is the heart of the C# component of Gears and mod support. It i
 The IGearsModApi is an interface that consists of a few methods. These callback methods deal with informing the mod where in the lifecycle of the mod it currently is and allows a you to declare how the mod behaves to these lifecycle callback methods. To learn a bit more on the mod lifecycle, check out the Understanding Gears Architecture
 
 ```csharp
-        void InitMod(GearsMod modInstance);
+        void InitMod(IGearsMod modInstance);
 
-        void OnSettingsLoaded(ModSettings modSettings);
+        void OnSettingsLoaded(IModSettings modSettings);
 
         void OnEnabled();
 
@@ -27,7 +27,7 @@ The order that InitMod is called for each mod is based on the load order of the 
 
 **OnSettingsLoaded**
 
-Once every mod has had its `InitMod` called, the Settings are loaded for each mod if their mod folder contains a ModSettings.xml. When the `OnSettingsLoaded` is called, it passes in the `ModSettings` instance tied to your mod. From there your mod can access all of its Settings, so you can get the current settings, add in new settings via C# code, add in the event listeners for each setting when a user changes them ingame.
+Once every mod has had its `InitMod` called, the Settings are loaded for each mod if their mod folder contains a ModSettings.xml. When the `OnSettingsLoaded` is called, it passes in the `IModSettings` instance tied to your mod. From there your mod can access all of its Settings, so you can get the current settings, add in new settings via C# code, add in the event listeners for each setting when a user changes them ingame.
 
 **OnEnabled**
 
@@ -51,10 +51,8 @@ Not implemented Yet
 
 ### Using the IGearsModApi
 
-Once you have added Gears.dll as a reference to your C# project, create a new class that inherits the `IGearsModApi`. 
+Once you have added GearsAPI.dll as a reference to your C# project, create a new class that inherits the `IGearsModApi`. 
 
 > _Do not have this new class implement the IModApi interface_
->
-> _It is recommended that you only interact with anything in the Gears.dll within this class. And do not do any calls to this class from other parts of your mod. It is safe for code in this class to interact with other parts of your mod, but if a mod user does not have Gears installed, any calls to this new class will cause errors to happen due to Gears.dll not being loaded._
 
 In that new class, implement the interface's methods and you can then define the behave of your mod with the lifecycle callback methods. 
