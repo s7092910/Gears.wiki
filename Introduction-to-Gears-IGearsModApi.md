@@ -14,9 +14,11 @@ The IGearsModApi is an interface that consists of a few methods. These callback 
     }
 ```
 **OnGlobalSettingsLoaded**
+
 Once every mod has had its `IModApi.InitMod()` called, the Settings are loaded for each mod if their mod folder contains a ModSettings.xml. When the `OnGlobalSettingsLoaded` is called, it passes in the `IModGlobalSettings` instance tied to your mod. From there your mod can access all of its Global Settings, so you can get the current settings, add in new settings via C# code, add in the event listeners for each setting when a user changes them ingame.
 
 **OnWorldSettingsLoaded**
+
 This is called when the World ModSettings current values have been loaded and set. There are 3 places where `OnWorldSettingsLoaded` can be called from. This depends on game instance is being ran as a dedicated server, local server started ingame or a client connecting to a server. When `OnWorldSettingsLoaded` is called, it passes in the `IModWorldSettings` instance tied to your mod with the world save's current world settings.
 
 For servers, both local and dedicated, this is called when the server starts and after the vanilla game settings have been loaded. The current setting values will be saved to WorldModSettings.xml in the world's save folder at this point.
