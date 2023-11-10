@@ -21,5 +21,3 @@ Gears itself should integrate seamlessly with 7 Days to Die while causing as lit
 **Modder Friendly**
 
 As with the Optional part, Gears should provide the powerful tools to access to features of Gears while at the same time being easy to use for new and experienced 7 Days to Die modders. So Gears is to provide a similar modding experience as modding 7 Days to Die.
-
-### Replacing the Mod Manager
