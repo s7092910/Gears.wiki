@@ -2,57 +2,27 @@ The IGearsModApi is the heart of the C# component of Gears and mod support. It i
 
 ### Overview of the IGearsModApi
 
-The IGearsModApi is an interface that consists of a few methods. These callback methods deal with informing the mod where in the lifecycle of the mod it currently is and allows a you to declare how the mod behaves to these lifecycle callback methods. To learn a bit more on the mod lifecycle, check out the Understanding Gears Architecture
+The IGearsModApi is an interface that consists of a few methods. These callback methods deal with informing the mod when settings have been loaded. 
 
 ```csharp
-        void InitMod(IGearsMod modInstance);
+    public interface IGearsModApi
+    {
+        void OnGlobalSettingsLoaded(IModGlobalSettings modSettings);
 
-        void OnSettingsLoaded(IModSettings modSettings);
+        void OnWorldSettingsLoaded(IModWorldSettings worldSettings);
 
-        void OnEnabled();
-
-        void OnStart();
-
-        void OnStop();
-
-        void OnDisabled();
-
-        bool RequireReset();
+    }
 ```
-**InitMod**
+**OnGlobalSettingsLoaded**
+Once every mod has had its `IModApi.InitMod()` called, the Settings are loaded for each mod if their mod folder contains a ModSettings.xml. When the `OnGlobalSettingsLoaded` is called, it passes in the `IModGlobalSettings` instance tied to your mod. From there your mod can access all of its Global Settings, so you can get the current settings, add in new settings via C# code, add in the event listeners for each setting when a user changes them ingame.
 
-After the modInfo.xml is loaded for every mod, and if the user has enabled your mod, Gears will call this method with the GearsMod instance of your mod. It contains data from the modInfo.xml, and other additional information related to the mod. This is where most initialization should go to set up any classes or data that is required by your mod.
+**OnWorldSettingsLoaded**
+This is called when the World ModSettings current values have been loaded and set. There are 3 places where `OnWorldSettingsLoaded` can be called from. This depends on game instance is being ran as a dedicated server, local server started ingame or a client connecting to a server. When `OnWorldSettingsLoaded` is called, it passes in the `IModWorldSettings` instance tied to your mod with the world save's current world settings.
 
-The order that InitMod is called for each mod is based on the load order of the mods. So mods at the start of the load order will have `InitMod` called before mods near the end of the load order.
+For servers, both local and dedicated, this is called when the server starts and after the vanilla game settings have been loaded. The current setting values will be saved to WorldModSettings.xml in the world's save folder at this point.
 
-**OnSettingsLoaded**
-
-Once every mod has had its `InitMod` called, the Settings are loaded for each mod if their mod folder contains a ModSettings.xml. When the `OnSettingsLoaded` is called, it passes in the `IModSettings` instance tied to your mod. From there your mod can access all of its Settings, so you can get the current settings, add in new settings via C# code, add in the event listeners for each setting when a user changes them ingame.
-
-**OnEnabled**
-
-Not implemented Yet
-
-**OnStart**
-
-Not implemented Yet
-
-**OnStop**
-
-Not implemented Yet
-
-**OnDisabled**
-
-Not implemented Yet
-
-**RequireReset**
-
-Not implemented Yet
+For clients, if the server has Gears installed, `OnWorldSettingsLoaded` will be called after the WorldModSettings.xml has been received from the server. The WorldModSettings.xml will be the first config sent by the server. If the server doesn't have Gears installed, `OnWorldSettingsLoaded` will be called after all the config files have been received and loaded by the client and will have all the settings set to default.
 
 ### Using the IGearsModApi
 
-Once you have added GearsAPI.dll as a reference to your C# project, create a new class that inherits the `IGearsModApi`. 
-
-> _Do not have this new class implement the IModApi interface_
-
-In that new class, implement the interface's methods and you can then define the behave of your mod with the lifecycle callback methods. 
+Once you have added GearsAPI.dll as a reference to your C# project, create a new or existing class that inherits the `IGearsModApi` interface. 
