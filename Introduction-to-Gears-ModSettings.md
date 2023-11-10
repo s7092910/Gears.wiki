@@ -43,13 +43,19 @@ The Binding setting allows you to add PlayerAction bindings that can be changed 
 
 ### The Settings Structure
 
-The Settings are set up in a organized structure that is reflected in both the ModSettings.xml and the `ModSettings` class. The structure consists of 3 items. This items are the **Tab**, **Category** and **Setting**. The structure is setup as show.
+The Settings are set up in a organized structure that is reflected in both the ModSettings.xml and the `ModSettings` class. The structure consists of 5 items. This items are **Global**, **World**, **Tab**, **Category** and **Setting**. The structure is setup as show.
 
-* Tab
-   + Category 
-       - Setting
+* Global
+   * Tab
+      + Category 
+          - Setting
+* World
+    + Category 
+        - Setting
 
-You can have multiple Tabs, which each Tab being able to have multiple Categories. As with Tabs, each Category can have multiple Settings.
+Both Global and World are unique elements that specify the settings within if they are Global Settings or World Settings. You can have multiple Tabs within the Global element, which each Tab being able to have multiple Categories. As with Tabs, each Category can have multiple Settings.
+
+The World element can only contain multiple Categories. It can not contain any tabs.
 
 ### Creating the ModSettings.xml
 
@@ -57,17 +63,47 @@ The structure of the ModSettings.xml is fairly straight forward. As with all xml
 
 > The ModSettings.xml must be placed in the same location as the ModInfo.xml.
 
+#### `<Global>`
+
+The `<Global>` element is the parent for all Global ModSettings. All child tabs, categories and settings in this element will be considered to be global mod settings. These settings are to be used primarily for client side only settings. It is used like this
+
+```xml
+<Global>
+  <Tab name="">
+    ...
+  </Tab>
+  ...
+</Global>
+```
+
+#### `<World>`
+
+The `<World>` element is the parent for all World ModSettings. All child categories and settings in this element will be considered to be world mod settings that will be synced between the server and all connecting clients. It is used like this
+
+```xml
+<World>
+  <Category name="" displayKey="" tooltipKey=""">
+    ...
+  </Category>
+  ...
+</World>
+```
+
+* The `<World>` element can not contain any `<Tabs>` elements. It can only contain `<Category>` and all the settings but the `<Binding>` setting.
+
 #### `<Tab>`
 
 The `<Tab>` element reflects the Tab item in the ModSettings structure. It is used to define a tab and is used like this
 
 ```xml
-<Tab name="">
+<Tab name=" displayKey=""">
   ...
 </Tab>
 ```
 
 * The `name` attribute, must be unique for that tab. Other tabs can not share the same name.
+
+* The `displayKey` attribute defines the Localization key in the `Localization.txt` for the related text when the name of the Tab is to be displayed to the user, for example in the Mod Settings Window. If this is left blank, the text to be displayed falls back to the Tab's name. If the key is not found in the `Localization.txt`, it will display the text inside the name attribute.
 
 #### `<Category>`
 
@@ -179,98 +215,98 @@ Only one of these two properties can be in a Setting at a time.
 * The `arrayValues` property allows you to enter an array of strings for the Selector. Each element in the array is separated by the `,` character. This property can be used in place of the `incrementalValuesInt` or `incrementalValuesFloat` properties.
 
 
-### IModSettings interface
+### IModGlobalSettings interface
 
-This is the C# representation of the ModSettings. Each `IGearsMod` has an instance of `IModSettings`, which is unique for each mod. The `IModSettings` allows the creation of new Tabs and well as Getting existing Tabs. Like the ModSettings.xml, there are C# classes that represent the Tabs, Categories and Settings. They are as followed.
+This is the C# representation of the ModSettings. Each `IGearsMod` has an instance of `IModGlobalSettings`, which is unique for each mod. The `IModGlobalSettings` allows the creation of new Tabs and well as Getting existing Tabs. Like the ModSettings.xml, there are C# classes that represent the Tabs, Categories and Settings. They are as followed.
 
-* Tab - `IModSettingsTab`
-* Category - `IModSettingsCategory` inherits from `IModSetting`
-* Setting - `IModSetting`
+* Tab - `IGlobalModSettingsTab`
+* Category - `IGlobalModSettingsCategory` inherits from `IModSetting` and `IGlobalModSetting`
+* Setting - `IGlobalModSetting`
 
-For each type of setting, they all directly or indirectly inherit from the `IModSetting` interface. There is a interface called `IModValueSetting` that has behaviours set for Settings that have a value attached to them. Here are the following C# classes representing each type of Setting. The `IModValueSetting` inherits from the `IModSetting` class.
+For each type of setting, they all directly or indirectly inherit from the `IGlobalModSetting` interface. There is a interface called `IGlobalValueSetting` that has behaviours set for Settings that have a value attached to them. Here are the following C# classes representing each type of Setting. The `IGlobalValueSetting` inherits from the `IGlobalModSetting` class.
 
-* Selector - `ISelectorSetting` inherits from `IModValueSetting`
-* Slider - `ISliderSetting` inherits from `IModValueSetting`
-* Switch - `ISwitchSetting` inherits from `IModValueSetting`
-* Binding - `IControlBindingSetting` inherits from `IModSetting`
+* Selector - `ISelectorGlobalSetting` inherits from `IGlobalValueSetting`
+* Slider - `ISliderGlobalSetting` inherits from `IGlobalValueSetting`
+* Switch - `ISwitchGlobalSetting` inherits from `IGlobalValueSetting`
+* Binding - `IControlBindingSetting` inherits from `IGlobalModSetting`
 
 #### Getting a Tab
 
-The `IModSettings` includes two methods to get `IModSettingTab`s that belong to that `IModSettings`
+The `IModGlobalSettings` includes two methods to get `IGlobalModSettingTab`s that belong to that `IModGlobalSettings`
 
 ```csharp 
-IModSettingsTab GetTab(string name)
-List<IModSettingsTab> GetTabs()
+IGlobalModSettingsTab GetTab(string name)
+List<IGlobalModSettingsTab> GetTabs()
 ```
 
-The first method uses the name of the tab to get it, while the second method gets all the tabs that the IModSettings has.
+The first method uses the name of the tab to get it, while the second method gets all the tabs that the IModGlobalSettings has.
 
 #### Creating a New Tab
 
-The IModSettings includes the following method to create a new tab in the IModSettings. As with the ModSettings.xml, the name must be unique for the new tab.
+The IModGlobalSettings includes the following method to create a new tab in the IModGlobalSettings. As with the ModSettings.xml, the name must be unique for the new tab.
 
 ```csharp 
-IModSettingsTab AddTab(string name)
+IGlobalModSettingsTab AddTab(string name)
 ```
 
 #### Getting a Category
 
-Once you have a `IModSettingsTab`, there two methods in `IModSettingsTab` to get an existing `IModSettingsCategory`.
+Once you have a `IGlobalModSettingsTab`, there two methods in `IGlobalModSettingsTab` to get an existing `IGlobalModSettingsCategory`.
 
 ```csharp 
-IModSettingsCategory GetCategory(string categoryName)
-List<IModSettingsCategory> GetAllCategories()
+IGlobalModSettingsCategory GetCategory(string categoryName)
+List<IGlobalModSettingsCategory> GetAllCategories()
 ```
-The first method uses the name of the category to get it, while the second method gets all the category that the `ModSettingsTab` has.
+The first method uses the name of the category to get it, while the second method gets all the category that the `GlobalModSettingsTab` has.
 
 #### Creating a New Category
 
-The IModSettingsTab includes the following method to create a new category in the IModSettingsTab. As with the ModSettings.xml, the name must be unique for the new Category in the Tab.
+The IGlobalModSettingsTab includes the following method to create a new category in the IGlobalModSettingsTab. As with the ModSettings.xml, the name must be unique for the new Category in the Tab.
 
 ```csharp 
-IModSettingsCategory CreateCategory(string categoryName, string displayName)
+IGlobalModSettingsCategory CreateCategory(string categoryName, string displayName)
 ```
 
 #### Getting a Setting
 
-Once you have a `IModSettingsCategory`, there three methods in `IModSettingsCategory` to get an existing `IModSetting`.
+Once you have a `IGlobalModSettingsCategory`, there three methods in `IGlobalModSettingsCategory` to get an existing `IGlobalModSetting`.
 
 ```csharp 
-IModSetting GetSetting(string name)
-T GetSetting<T>(string name) where T : IModSetting
-List<IModSetting> GetAllSettings()
+IGlobalModSetting GetSetting(string name)
+T GetSetting<T>(string name) where T : IGlobalModSetting
+List<IGlobalModSetting> GetAllSettings()
 ```
-The first method uses the name of the setting to get it. The second method doing the same thing, but allows setting the type of the setting that should be returned. If the IModSetting is not of the type to be returned, null will be returned.
+The first method uses the name of the setting to get it. The second method doing the same thing, but allows setting the type of the setting that should be returned. If the IGlobalModSetting is not of the type to be returned, null will be returned.
 
-Both `IModSettingsCategory` and `IModSettingsTab`, there is an option to be able to get all the `IModSetting` instances in each Category and in each Tab.
+Both `IGlobalModSettingsCategory` and `IGlobalModSettingsTab`, there is an option to be able to get all the `IGlobalModSetting` instances in each Category and in each Tab.
 
 #### Creating a New Setting
 
-The IModSettingsCategory includes the following method to create a new `IModSetting`. As with the ModSettings.xml, the name must be unqiue for the new Setting in the Category. T is the type of the `IModSetting`
+The IGlobalModSettingsCategory includes the following method to create a new `IGlobalModSetting`. As with the ModSettings.xml, the name must be unique for the new Setting in the Category. T is the type of the `IGlobalModSetting`
 
 ```csharp 
-T CreateSetting<T>(string name, string displayKey) where T : IModSetting
+T CreateSetting<T>(string name, string displayKey) where T : IGlobalModSetting
 ```
 
 #### Adding Setting Change Listeners
 
-The `IModSetting` interface has an event field `OnSettingChanged` that is used to notify all event delegate when a setting has been changed. It is fairly easy to add an event delegate, you can see an example below.
+The `IGlobalModSetting` interface has an event field `OnSettingChanged` that is used to notify all event delegate when a setting has been changed. It is fairly easy to add an event delegate, you can see an example below.
 
 ```csharp
 setting.OnSettingChanged += ValueSetting_OnSettingChanged;
 ```
 ```csharp
-private void ValueSetting_OnSettingChanged(ModSetting setting, string newValue)
+private void ValueSetting_OnSettingChanged(IGlobalModSetting setting, string newValue)
 {
   ...
 }
 ```
 
-The IModSetting that has the changed value is passed in to the event delegate along with the newValue as a string.
+The IGlobalModSetting that has the changed value is passed in to the event delegate along with the newValue as a string.
 
-#### Getting the Current Value from a IModSetting
+#### Getting the Current Value from a IGlobalModSetting
 
-Only a Setting that inherits from `IModValueSetting` has a current value tied to it. So `ISelectorSetting`, `ISliderSetting`, and `ISwitchSetting` all have access to a field called `CurrentValue`. That field holds the current value as a string associated with the Setting.
+Only a Setting that inherits from `IGlobalValueSetting` has a current value tied to it. So `ISelectorGlobalSetting`, `ISliderGlobalSetting`, and `ISwitchGlobalSetting` all have access to a field called `CurrentValue`. That field holds the current value as a string associated with the Setting.
 
 #### Special Case: `IControlBindingSetting`
 
@@ -288,13 +324,13 @@ The `IControlBindingSetting` still informs the `OnSettingChanged` event delegate
 
 Gears automatically saves your mod's settings whenever a user changes a setting, when it happens, the `OnSettingChanged` event delegate for any setting that has changed will be invoked.
 
-Otherwise it is possible to manually have `IModSettings` to save all the settings to the ModSettings.xml.
+Otherwise it is possible to manually have `IGlobalModSettings` to save all the settings to the ModSettings.xml.
 
 ```csharp
 modSettings.SaveSettings()
 ```
 
-Invoking `SaveSettings()` on your instance of `ModSettings` will cause the `ModSettings` to manually save all of its Settings.
+Invoking `SaveSettings()` on your instance of `GlobalModSettings` will cause the `GlobalModSettings` to manually save all of its Settings.
 
 > **Note**
 >
