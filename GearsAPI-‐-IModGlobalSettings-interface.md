@@ -103,7 +103,7 @@ The `IControlBindingSetting`'s `PlayerAction`, is a property field in the `ICont
 
 The `IControlBindingSetting` still informs the `OnSettingChanged` event delegate for the `IControlBindingSetting`.
 
-## Saving your Mod's ModSettings 
+## Saving your Mod's Global ModSettings 
 
 Gears automatically saves your mod's settings whenever a user changes a setting, when it happens, the `OnSettingChanged` event delegate for any setting that has changed will be invoked.
 
