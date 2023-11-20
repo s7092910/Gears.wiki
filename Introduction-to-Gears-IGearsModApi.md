@@ -7,15 +7,23 @@ The IGearsModApi is an interface that consists of a few methods. These callback 
 ```csharp
     public interface IGearsModApi
     {
+        void InitMod(IGearsMod modInstance);
+
         void OnGlobalSettingsLoaded(IModGlobalSettings modSettings);
 
         void OnWorldSettingsLoaded(IModWorldSettings worldSettings);
 
     }
 ```
+**InitMod**
+
+Once the Vanilla ModManager has loaded every mod that the GearsSettingsManager has loaded every `IGearsMod` and loaded every mod's `IGearsModApi` implementations, this method is called. `InitMod` will be called before any of the Settings will be loaded. When `InitMod` will be called with the `IGearsMod` instance tied to your mod. From there your mod can access anything in the `IGearsMod`. Both `GlobalSettings` and `WorldSettings` will be available, but they will be empty at this point as the ModSettings.xml hasn't been parsed, yet.
+
+You can add additional settings before the ModSettings.xml is parsed here, if the ModSettings parser findings an existing setting during the parsing of the ModSettings.xml, the setting from the xml will be merged into the setting that already exists in the `GlobalSettings` or `WorldSettings`. With the existing setting taking priority on any data besides the `CurrentValue`. The `CurrentValue` for the setting from xml will take priority over the existing setting.
+
 **OnGlobalSettingsLoaded**
 
-Once every mod has had its `IModApi.InitMod()` called, the Settings are loaded for each mod if their mod folder contains a ModSettings.xml. When the `OnGlobalSettingsLoaded` is called, it passes in the `IModGlobalSettings` instance tied to your mod. From there your mod can access all of its Global Settings, so you can get the current settings, add in new settings via C# code, add in the event listeners for each setting when a user changes them ingame.
+Once every mod has had its `IModApi.InitMod()` and `IGears.InitMod()` called, the Settings are loaded for each mod if their mod folder contains a ModSettings.xml, this method is called. When the `OnGlobalSettingsLoaded` is called, it passes in the `IModGlobalSettings` instance tied to your mod. From there your mod can access all of its Global Settings, so you can get the current settings, add in new settings via C# code, add in the event listeners for each setting when a user changes them ingame.
 
 **OnWorldSettingsLoaded**
 
