@@ -82,7 +82,7 @@ The `<World>` element is the parent for all World ModSettings. All child categor
 
 ```xml
 <World>
-  <Category name="" displayKey="" tooltipKey=""">
+  <Category name="" displayKey="" tooltipKey="">
     ...
   </Category>
   ...
@@ -96,7 +96,7 @@ The `<World>` element is the parent for all World ModSettings. All child categor
 The `<Tab>` element reflects the Tab item in the ModSettings structure. It is used to define a tab and is used like this
 
 ```xml
-<Tab name=" displayKey=""">
+<Tab name=" displayKey="">
   ...
 </Tab>
 ```
