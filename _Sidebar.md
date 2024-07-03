@@ -10,7 +10,7 @@ Introduction Series
 ***
 
 Tutorials
-* [https://github.com/s7092910/Gears/wiki/Mod-Settings-XML-Conditionals](https://github.com/s7092910/Gears/wiki/Mod-Settings-XML-Conditionals)
+* [Mod Settings XML Conditionals](https://github.com/s7092910/Gears/wiki/Mod-Settings-XML-Conditionals)
 
 ***
 
