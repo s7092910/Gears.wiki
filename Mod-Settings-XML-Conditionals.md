@@ -20,7 +20,7 @@ cond="modsetting('ModName', 'SettingGroup', 'SettingPath')..."
 
 **SettingPath** is the path to the setting. Its format for settings in the `Global` settings group is `TabName.CategoryName.SettingName`. The format for the setting in the `World` is `CategoryName.SettingName` since the `World` settings group does not allow tabs.
 
-## Example
+## Examples
 
 Here are two examples using the conditionals to access modsettings. In both examples, the ModName is MyDependencyModlet and the Setting is called `ShowNews` and will return either true or false.
 
