@@ -2,12 +2,13 @@ With Gears, it is possible to add Settings to your mod that users can change in 
 
 ### Type of Settings
 
-There are a total of 4 different type of settings available to be used to display to users. They are as followed
+There are a total of 5 different type of settings available to be used to display to users. They are as followed
 
 * Selector
 * Slider
 * Switch
 * Binding
+* Color - Added in Gears v3.0.0 and GearsAPI v2.0.0
 
 #### Selector Setting
 
@@ -186,6 +187,16 @@ The `<Slider>` element is similar to the `<Selector>` element, but there is no `
 ```
 
 There are no additional attributes for the `<Binding>` element.
+
+#### `<Color>`
+
+Color was added in Gears v3.0.0 and GearsAPI v2.0.0
+
+```xml
+<Color name="" displayKey="" tooltipKey="" color="" defaultColor=""/>
+```
+
+The `color` and `defaultColor` attributes take in 3 values, each, with each value separated by a `,`. The values taken in represent the RBG value of the color. Each value is a number between 0 and 255. For example, red would be represented by a value of `255,0,0`. Blue would be `0,255,0`. Green would be `0,0,255`.
 
 #### `<Property>`
 
