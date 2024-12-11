@@ -38,9 +38,17 @@ The Switch setting is a toggle between two values. You can set what the left and
 
 <img width="614" alt="Control Binding Setting" src="https://user-images.githubusercontent.com/9308628/187051133-4407a133-8ab8-45a9-8540-02ad8df1909f.png">
 
+
 **Figure 4 - Binding Setting with no set PlayerAction in the Mod Settings Window**
 
 The Binding setting allows you to add PlayerAction bindings that can be changed by the player.  
+
+#### Color Setting
+<img width="614" alt="Color Setting" src="https://github.com/user-attachments/assets/5b1f9ee7-e6cc-418a-b9ce-ba12f146c5c7">
+
+**Figure 5 - Color Setting in the Mod Settings Window**
+
+Added Gears v3.0.0 and GearsAPI v2.0.0. This binding allows adding a color picker to allow players to change the color of a setting.
 
 ### The Settings Structure
 
