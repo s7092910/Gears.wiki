@@ -12,6 +12,7 @@ For each type of setting, they all directly or indirectly inherit from the `IGlo
 * Slider - `ISliderGlobalSetting` inherits from `IGlobalValueSetting`
 * Switch - `ISwitchGlobalSetting` inherits from `IGlobalValueSetting`
 * Binding - `IControlBindingSetting` inherits from `IGlobalModSetting`
+* Color - `IColorSelectorGlobalSetting` inherits from `IGlobalModSetting`
 
 ### Getting a Tab
 
