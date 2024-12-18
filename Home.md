@@ -15,3 +15,4 @@ Reading these topics in order is designed to provide an overview of Gears capabi
 These tutorials will cover a range of easy to advance functions that can be done with Gears.
 
 * [Mod Settings XML Conditionals](https://github.com/s7092910/Gears/wiki/Mod-Settings-XML-Conditionals)
+* [Mod Settings XML Attributes](https://github.com/s7092910/Gears/wiki/Mod-Settings-XML-Attributes)
