@@ -41,7 +41,7 @@ The SettingPath for ShowNews is `News.ShowNews`
 ```xml
 <configs>
   <conditional>
-    <if cond="modsetting('MyDependencyModlet', 'Global', 'News.ShowNews') == 'true'">
+    <if cond="modsetting('MyDependencyModlet', 'World', 'News.ShowNews') == 'true'">
 	//Shows the News if the setting ShowNews is set to true
     </if>
   </conditional>
