@@ -152,7 +152,7 @@ Now 3 of the 4 Settings, Selector, Slider and Switch also share two more attribu
 <... name="" value="" defaultValue="" ...>
 ```
 
-* The `value` attribute is the currently saved value for the setting. This will change if the user selects a different value for the setting in game.
+* The `value` attribute is the currently saved value for the setting. This will change if the user selects a different value for the setting in game. **Note**: As of Gears v4.1.0, this attribute is no longer required.
 
 * The `defaultValue` attribute is the value that the setting defaults to when the user selects the default button in the Mod Setting Window.
 
