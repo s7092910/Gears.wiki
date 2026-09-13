@@ -1,20 +1,23 @@
-[Home](https://github.com/s7092910/Gears/wiki)
+**Start here**
+- [Home](Home)
+- [Getting Started](Getting-Started)
+- [Setting Types](Setting-Types)
 
-***
+**XML**
+- [ModSettings XML Reference](ModSettings-XML-Reference)
+- [Localization](Localization)
+- [Using Mod Settings in XML Patches](Using-Mod-Settings-in-XML-Patches)
 
-Introduction Series
-* [Understanding Gears Architecture](https://github.com/s7092910/Gears/wiki/Introduction-to-Gears-Understanding-Gears-Architecture)
-* [Introduction to Gears ModSettings](https://github.com/s7092910/Gears/wiki/Introduction-to-Gears-ModSettings)
-* [Introduction to Gears IGearsModApi](https://github.com/s7092910/Gears/wiki/Introduction-to-Gears-IGearsModApi)
+**C#**
+- [C# Getting Started](CSharp-Getting-Started)
+- [C# Global Settings](CSharp-Global-Settings)
+- [C# World Settings](CSharp-World-Settings)
+- [C# Setting Listeners](CSharp-Setting-Listeners)
+- [C# Custom Value Types](CSharp-Custom-Value-Types)
 
-***
+**Reference**
+- [C# API Reference](CSharp-API-Reference)
+- [Troubleshooting](Troubleshooting)
 
-Tutorials
-* [Mod Settings XML Conditionals](https://github.com/s7092910/Gears/wiki/Mod-Settings-XML-Conditionals)
-* [Mod Settings XML Attributes](https://github.com/s7092910/Gears/wiki/Mod-Settings-XML-Attributes)
-
-***
-
-GearsAPI Deep Dive
-* [IModGlobalSettings interface](https://github.com/s7092910/Gears/wiki/GearsAPI-%E2%80%90-IModGlobalSettings-interface)
-* [IModWorldSettings interface](https://github.com/s7092910/Gears/wiki/GearsAPI-%E2%80%90-IModWorldSettings-interface)
+**Upgrading**
+- [Upgrading to GearsAPI 3](Upgrading-to-GearsAPI-3)
