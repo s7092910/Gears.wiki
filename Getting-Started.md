@@ -175,20 +175,16 @@ public class MyModGears : IGearsModApi
         // Settings from ModSettings.xml do not exist yet at this point.
     }
 
+    // [Setting] binds this field to the setting at that path.
+    [Setting("General.Display.ShowHints")]
+    private static ISwitchGlobalSetting<bool> showHints;
+
     public void OnGlobalSettingsLoaded(IModGlobalSettings modSettings)
     {
-        ISwitchGlobalSetting<bool> showHints = modSettings
-            .GetTab("General")?
-            .GetCategory("Display")?
-            .GetSetting<ISwitchGlobalSetting<bool>>("ShowHints");
+        // Bind every [Setting] field and wire up every listener method on this class.
+        modSettings.BindSettingsClass(typeof(MyModGears));
 
-        if (showHints != null)
-        {
-            ShowHints = showHints.SettingValue;
-        }
-
-        // Wire up every [OnValueChanged] / [OnSelected] / [OnSettingChanged] method on this class.
-        modSettings.RegisterSettingsListeners(typeof(MyModGears));
+        ShowHints = showHints.SettingValue;
     }
 
     public void OnWorldSettingsLoaded(IModWorldSettings worldSettings)
@@ -200,7 +196,7 @@ public class MyModGears : IGearsModApi
         FeralNights = feral != null && feral.SettingValue;
     }
 
-    [OnValueChanged("General.Display.ShowHints")]
+    [SettingOnValueChanged("General.Display.ShowHints")]
     private static void ShowHintsChanged(IValueModSetting<bool> setting, bool newValue)
     {
         ShowHints = newValue;

@@ -29,7 +29,7 @@ public interface IModWorldSettings
     bool RemoveCategory(IWorldModSettingsCategory category);
     List<IWorldModSettingsCategory> GetAllCategories();
     List<IWorldModSetting> GetAllWorldSettings();
-    void RegisterSettingsListeners(Type settingsType);   // [OnSelected] only; see below
+    void BindSettingsClass(Type settingsType);           // [SettingOnSelected] only; see below
     void SaveSettings();
 }
 
@@ -92,9 +92,9 @@ Same members, same value types (Selector: `int`, `float`, `string`, enum; Slider
 | `OnValueChanged` | **no** | the applied value arrives with the world; read `SettingValue` in `OnWorldSettingsLoaded` |
 | `OnSelected` | yes | fires while the host is picking values in the world settings screen |
 
-Because `OnValueChanged` does not exist on world settings, `[OnValueChanged]` and
-`[OnSettingChanged]` attributes on a world path are logged and skipped by
-`RegisterSettingsListeners`; only `[OnSelected]` binds. See
+Because `OnValueChanged` does not exist on world settings, `[SettingOnValueChanged]` and
+`[SettingOnChanged]` attributes on a world path are logged and skipped by
+`BindSettingsClass`; only `[SettingOnSelected]` binds. See
 [C# Setting Listeners](CSharp-Setting-Listeners).
 
 ## When the values are trustworthy

@@ -169,30 +169,37 @@ public class MyModGears : IGearsModApi
 
     public void OnGlobalSettingsLoaded(IModGlobalSettings modSettings)
     {
-        ISliderGlobalSetting<float> hudScale = modSettings
-            .GetTab("General")?.GetCategory("Display")?
-            .GetSetting<ISliderGlobalSetting<float>>("HudScale");
+        modSettings.BindSettingsClass(typeof(Global));
 
-        if (hudScale != null)
-        {
-            HudScale = hudScale.SettingValue;
-        }
-
-        modSettings.RegisterSettingsListeners(typeof(MyModGears));
+        HudScale = Global.HudScale.SettingValue;
     }
 
     public void OnWorldSettingsLoaded(IModWorldSettings worldSettings)
     {
-        ISwitchWorldSetting<bool> feral = worldSettings
-            .GetCategory("Zombies")?.GetSetting<ISwitchWorldSetting<bool>>("FeralNights");
+        worldSettings.BindSettingsClass(typeof(World));
 
-        FeralNights = feral != null && feral.SettingValue;
+        FeralNights = World.FeralNights.SettingValue;
     }
 
-    [OnValueChanged("General.Display.HudScale")]
-    private static void HudScaleChanged(IValueModSetting<float> setting, float newValue)
+    // Global and world members need separate types: each call resolves every path on the type it is
+    // given, and the two use different path formats.
+    private static class Global
     {
-        HudScale = newValue;
+        // [Setting] finds the setting for you and assigns it to the field.
+        [Setting("General.Display.HudScale")]
+        public static ISliderGlobalSetting<float> HudScale;
+
+        [SettingOnValueChanged("General.Display.HudScale")]
+        private static void HudScaleChanged(IValueModSetting<float> setting, float newValue)
+        {
+            MyModGears.HudScale = newValue;
+        }
+    }
+
+    private static class World
+    {
+        [Setting("Zombies.FeralNights")]
+        public static ISwitchWorldSetting<bool> FeralNights;
     }
 }
 ```

@@ -103,7 +103,7 @@ dropped without a log line. A setting whose construction throws for any reason i
 | `bool`, `boolean` | `true` / `false` |
 | `Color`, `Color32` | `R,G,B` or `R,G,B,A`, each 0–255 |
 | `double` | resolves, but **no Selector, Slider or Switch exists for it**; the setting is dropped |
-| anything else | treated as a type name and looked up in every loaded assembly, case-insensitively, by full name (`MyMod.Difficulty`), assembly-qualified name (`MyMod.Difficulty, MyMod`) or bare name (`Difficulty`). Must be an enum or a type with a registered parser (see [C# Custom Value Types](CSharp-Custom-Value-Types)). |
+| anything else | treated as a type name and looked up in every loaded assembly, case-insensitively, by full name (`MyMod.Difficulty`), assembly-qualified name ie. (`MyMod.Difficulty, MyMod`) or (`MyMod.Difficulty+DifficultySettings, MyMod `) for inner types or bare name (`Difficulty`). Must be an enum or a type with a registered parser (see [C# Custom Value Types](CSharp-Custom-Value-Types)). |
 
 Failures, all of which drop the setting:
 

@@ -249,7 +249,7 @@ its value type as a generic parameter, and the single `CurrentValue` became thre
 | `IGlobalModSettingsCategory : IModSetting` | `IGlobalModSettingsCategory : IGlobalModSetting` |
 | — | `IModSetting.IsChanged`, `IsDefault`, `ResetToDefault()`, `DiscardCurrentChange()`, `ApplyCurrentChange()`, `HasPreviews()`, `GetCurrentPreview()`, `AddPreview(string)` |
 | — | `IGlobalModSetting.RestartScope : SettingRestartScope` |
-| — | `IModGlobalSettings.RegisterSettingsListeners(Type)`, `IModWorldSettings.RegisterSettingsListeners(Type)` and the `[OnValueChanged]` / `[OnSelected]` / `[OnSettingChanged]` attributes |
+| — | `IModGlobalSettings.BindSettingsClass(Type)`, `IModWorldSettings.BindSettingsClass(Type)`, the `[Setting]` field and property binding attribute and the `[SettingOnValueChanged]` / `[SettingOnSelected]` / `[SettingOnChanged]` / `[SettingOnEnabled]` attributes |
 | — | `[SettingsSerializationProvider]`, `[SettingParser]`, `[SettingFormatter]` |
 | Unchanged | `IGearsModApi`, `IGearsMod`, `GearsSettingsManager.GetMods()` / `GetGearsMod(name)`, all `Get*` / `Create*` / `GetOrCreate*` / `Add*` / `Remove*` on tabs and categories, `SaveSettings()`, `IControlBindingSetting.PlayerAction` / `ClearBinding()`, `IModSetting.Enabled` |
 
@@ -301,10 +301,10 @@ Or, with the attribute form, and no lookup at all:
 ```csharp
 public void OnGlobalSettingsLoaded(IModGlobalSettings modSettings)
 {
-    modSettings.RegisterSettingsListeners(typeof(MyModGears));
+    modSettings.BindSettingsClass(typeof(MyModGears));
 }
 
-[OnValueChanged("General.Display.Fov")]
+[SettingOnValueChanged("General.Display.Fov")]
 private static void FovChanged(IValueModSetting<int> setting, int newValue)
 {
     MyMod.Fov = newValue;

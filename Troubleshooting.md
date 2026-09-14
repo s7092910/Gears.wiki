@@ -36,7 +36,7 @@ gears debug on
 | `[WorldSettingsFromXml]` | The same for a save's `WorldModSettings.xml`. |
 | `[GearsMod]` | Your `IGearsModApi`: a type with no public parameterless constructor, a constructor that threw, a callback that threw (`Error thrown in <Callback>() by <Type> for <Mod>`), or the outdated-GearsAPI warning. |
 | An `InvalidOperationException` at startup, not a log line | A `[SettingParser]` or `[SettingFormatter]` method with the wrong signature. The message spells out the expected signature. |
-| `[Gears]` with no tag, listener messages | `RegisterSettingsListeners` skipped a method: wrong path format, unknown setting, unsupported event, or wrong signature. See [C# Setting Listeners](CSharp-Setting-Listeners). |
+| `[Gears]` with no tag, listener or binding messages | `BindSettingsClass` skipped a member: wrong path format, unknown setting, unsupported event, or wrong signature for a method; readonly, const, non-static, missing a setter, or the wrong declared type for a `[Setting]` field or property. See [C# Setting Listeners](CSharp-Setting-Listeners). |
 | XML patch errors mentioning `modsetting` | A `modsetting()` call with the wrong argument count, group, path shape, or a mod/tab/category/setting name that does not exist. See [Using Mod Settings in XML Patches](Using-Mod-Settings-in-XML-Patches). |
 
 ## Symptom to cause
@@ -50,7 +50,7 @@ not parse.
 Look for `[XmlSettingsParserV2]` lines naming it. In rough order of likelihood:
 
 1. No `defaultValue`.
-2. No `type`, or a misspelled or unknown one.
+2. No `type`, or a misspelled or unknown one. To access inner types, the type name is `myClass+innerType` instead of `myClass.innerType`
 3. A `string` or `bool` on a `Slider`; sliders take `int` and `float` only.
 4. A type that resolves but has no setting implementation, such as `double`, or a custom struct
    with only a parser registered.

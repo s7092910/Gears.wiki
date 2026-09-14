@@ -19,6 +19,7 @@ them. Game and .NET types (`Mod`, `IModApi`, `PlayerAction`, `Color`, `Attribute
 [`IGearsMod`](#igearsmod-interface) ·
 [`IGearsModApi`](#igearsmodapi-interface) ·
 [`IModSetting`](#imodsetting-interface) ·
+[`OnSettingEnabledEvent`](#onsettingenabledevent-delegate) ·
 [`IValueModSetting<T>`](#ivaluemodsettingt-interface) ·
 [`ValueSelectedEvent<T>`](#valueselectedeventt-delegate) ·
 [`SettingRestartScope`](#settingrestartscope-enum)
@@ -53,10 +54,13 @@ them. Game and .NET types (`Mod`, `IModApi`, `PlayerAction`, `Color`, `Attribute
 [`ISwitchWorldSetting<T>`](#iswitchworldsettingt-interface)
 
 **GearsAPI.Attributes**
+[`SettingPathAttribute`](#settingpathattribute-class) ·
+[`SettingAttribute`](#settingattribute-class) ·
 [`SettingListenerAttribute`](#settinglistenerattribute-class) ·
-[`OnValueChangedAttribute`](#onvaluechangedattribute-class) ·
-[`OnSelectedAttribute`](#onselectedattribute-class) ·
-[`OnSettingChangedAttribute`](#onsettingchangedattribute-class) ·
+[`SettingOnValueChangedAttribute`](#settingonvaluechangedattribute-class) ·
+[`SettingOnSelectedAttribute`](#settingonselectedattribute-class) ·
+[`SettingOnChangedAttribute`](#settingonchangedattribute-class) ·
+[`SettingOnEnabledAttribute`](#settingonenabledattribute-class) ·
 [`SettingsSerializationProvider`](#settingsserializationprovider-class) ·
 [`SettingParserAttribute`](#settingparserattribute-class) ·
 [`SettingFormatterAttribute`](#settingformatterattribute-class) ·
@@ -217,6 +221,12 @@ Derived:
 | `IsChanged` | Gets whether the selected value differs from the applied value. |
 | `IsDefault` | Gets whether the applied value equals the default value. |
 
+### Events
+
+| Name | Description |
+|---|---|
+| `OnEnabled` | Occurs when `Enabled` changes to a different value. Type [`OnSettingEnabledEvent`](#onsettingenabledevent-delegate). |
+
 ### Methods
 
 | Name | Description |
@@ -232,6 +242,27 @@ Derived:
 | `ResetToDefault()` | Sets the selected value to the default value. The applied value is untouched. |
 | `DiscardCurrentChange()` | Sets the selected value back to the applied value. |
 | `ApplyCurrentChange()` | Commits the selected value as the applied value, raising `OnValueChanged` and, on a global setting, `OnSettingChanged`. |
+
+## `OnSettingEnabledEvent` Delegate
+
+### Definition
+
+Namespace: `GearsAPI.Settings`
+Assembly: GearsAPI.dll
+
+Handler for [`IModSetting`](#imodsetting-interface)`.OnEnabled`. Raised only when `Enabled`
+is assigned a value different from the current one.
+
+```csharp
+public delegate void OnSettingEnabledEvent(IModSetting setting, bool isEnabled);
+```
+
+### Parameters
+
+| Name | Type | Description |
+|---|---|---|
+| `setting` | [`IModSetting`](#imodsetting-interface) | The setting whose enabled state changed. |
+| `isEnabled` | `Boolean` | The setting's new enabled state. |
 
 ## `IValueModSetting<T>` Interface
 
@@ -522,7 +553,7 @@ public interface IModGlobalSettings
 | `GetOrCreateTab(String, String)` | Returns the existing tab named `name`, or creates it with the given display key. |
 | `GetTabs()` | Returns every tab as a `List<`[`IGlobalModSettingsTab`](#iglobalmodsettingstab-interface)`>`. |
 | `GetAllGlobalSettings()` | Returns every setting in every category of every tab, categories included, as a `List<`[`IGlobalModSetting`](#iglobalmodsetting-interface)`>`. |
-| `RegisterSettingsListeners(Type)` | Scans `settingsType` for static methods tagged [`[OnValueChanged]`](#onvaluechangedattribute-class), [`[OnSelected]`](#onselectedattribute-class) or [`[OnSettingChanged]`](#onsettingchangedattribute-class) with a `"Tab.Category.Setting"` path and subscribes each to the named setting. Throws `ArgumentNullException` for `null`; every other problem is logged and that listener skipped. See [C# Setting Listeners](CSharp-Setting-Listeners). |
+| `BindSettingsClass(Type)` | Scans `settingsType` for tagged static members carrying a `"Tab.Category.Setting"` path. Fields and properties tagged [`[Setting]`](#settingattribute-class) are assigned the named setting first, then methods tagged [`[SettingOnValueChanged]`](#settingonvaluechangedattribute-class), [`[SettingOnSelected]`](#settingonselectedattribute-class), [`[SettingOnChanged]`](#settingonchangedattribute-class) or [`[SettingOnEnabled]`](#settingonenabledattribute-class) are subscribed. Throws `ArgumentNullException` for `null`; every other problem is logged and that one member skipped. See [C# Setting Listeners](CSharp-Setting-Listeners). |
 | `SaveSettings()` | Writes the player-level saved settings file now. |
 
 ## `IGlobalModSettingsTab` Interface
@@ -894,7 +925,7 @@ public interface IModWorldSettings
 | `RemoveCategory(`[`IWorldModSettingsCategory`](#iworldmodsettingscategory-interface)`)` | Removes that category. Returns whether it was removed. |
 | `GetAllCategories()` | Returns every category as a `List<`[`IWorldModSettingsCategory`](#iworldmodsettingscategory-interface)`>`. |
 | `GetAllWorldSettings()` | Returns every setting in every category, categories included, as a `List<`[`IWorldModSetting`](#iworldmodsetting-interface)`>`. |
-| `RegisterSettingsListeners(Type)` | Scans `settingsType` for static methods tagged [`[OnSelected]`](#onselectedattribute-class) with a `"Category.Setting"` path and subscribes each. [`[OnValueChanged]`](#onvaluechangedattribute-class) and [`[OnSettingChanged]`](#onsettingchangedattribute-class) are logged and skipped: world settings have neither event. Throws `ArgumentNullException` for `null`. |
+| `BindSettingsClass(Type)` | Scans `settingsType` for tagged static members carrying a `"Category.Setting"` path. Fields and properties tagged [`[Setting]`](#settingattribute-class) are assigned the named setting first, then methods tagged [`[SettingOnSelected]`](#settingonselectedattribute-class) or [`[SettingOnEnabled]`](#settingonenabledattribute-class) are subscribed. [`[SettingOnValueChanged]`](#settingonvaluechangedattribute-class) and [`[SettingOnChanged]`](#settingonchangedattribute-class) are logged and skipped: world settings have neither event. Throws `ArgumentNullException` for `null`. Re-binding a field on a later world load is harmless; re-subscribing a listener adds a second handler. |
 | `SaveSettings()` | Writes the player-level saved settings file. World values themselves are written to the save folder by the world settings screen and on world start, not by this call. |
 
 ## `IWorldModSettingsCategory` Interface
@@ -1062,35 +1093,32 @@ Implements:
 
 # GearsAPI.Attributes Namespace
 
-## `SettingListenerAttribute` Class
+## `SettingPathAttribute` Class
 
 ### Definition
 
 Namespace: `GearsAPI.Attributes`
 Assembly: GearsAPI.dll
 
-Base class of the three attributes that bind a static method to a setting's event through
-`RegisterSettingsListeners`. Cannot be applied directly.
+Base class of every attribute that names a setting by its path for `BindSettingsClass`.
+Cannot be applied directly. It declares no `AttributeUsage` of its own, because `AttributeUsage` is
+inherited — each concrete attribute below it declares its own targets.
 
 ```csharp
-[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
-public abstract class SettingListenerAttribute : Attribute
+public abstract class SettingPathAttribute : Attribute
 ```
 
-Inheritance: `Object` → `Attribute` → `SettingListenerAttribute`
+Inheritance: `Object` → `Attribute` → `SettingPathAttribute`
 
 Derived:
-[`OnValueChangedAttribute`](#onvaluechangedattribute-class) ·
-[`OnSelectedAttribute`](#onselectedattribute-class) ·
-[`OnSettingChangedAttribute`](#onsettingchangedattribute-class)
-
-Attributes: `AttributeUsageAttribute`
+[`SettingAttribute`](#settingattribute-class) ·
+[`SettingListenerAttribute`](#settinglistenerattribute-class)
 
 ### Constructors
 
 | Name | Description |
 |---|---|
-| `SettingListenerAttribute(String)` | Protected. Stores `settingPath`. Throws `ArgumentException` if it is `null` or whitespace. |
+| `SettingPathAttribute(String)` | Protected. Stores `settingPath`. Throws `ArgumentException` if it is `null` or whitespace. |
 
 ### Properties
 
@@ -1098,7 +1126,67 @@ Attributes: `AttributeUsageAttribute`
 |---|---|
 | `SettingPath` | Gets the dot-separated path to the setting: `"Tab.Category.Setting"` for global settings, `"Category.Setting"` for world settings. |
 
-## `OnValueChangedAttribute` Class
+## `SettingAttribute` Class
+
+### Definition
+
+Namespace: `GearsAPI.Attributes`
+Assembly: GearsAPI.dll
+
+Binds a static field or property to the setting its path names. `BindSettingsClass` assigns
+the resolved setting into the member before it subscribes any listener on the same type. The member
+must be static, and its declared type must be one the setting actually implements — anything from
+[`IModSetting`](#imodsetting-interface) down to the concrete class. A field must additionally be
+neither `readonly` nor `const`; a property must additionally have a setter, which may be private.
+Anything else is logged and skipped. See [C# Setting Listeners](CSharp-Setting-Listeners).
+
+```csharp
+[AttributeUsage(AttributeTargets.Field | AttributeTargets.Property, AllowMultiple = false, Inherited = false)]
+public sealed class SettingAttribute : SettingPathAttribute
+```
+
+Inheritance: `Object` → `Attribute` → [`SettingPathAttribute`](#settingpathattribute-class) → `SettingAttribute`
+
+Attributes: `AttributeUsageAttribute`
+
+### Constructors
+
+| Name | Description |
+|---|---|
+| `SettingAttribute(String)` | Initializes the attribute with the setting path. |
+
+## `SettingListenerAttribute` Class
+
+### Definition
+
+Namespace: `GearsAPI.Attributes`
+Assembly: GearsAPI.dll
+
+Base class of the four attributes that bind a static method to a setting's event through
+`BindSettingsClass`. Cannot be applied directly.
+
+```csharp
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)]
+public abstract class SettingListenerAttribute : SettingPathAttribute
+```
+
+Inheritance: `Object` → `Attribute` → [`SettingPathAttribute`](#settingpathattribute-class) → `SettingListenerAttribute`
+
+Derived:
+[`SettingOnValueChangedAttribute`](#settingonvaluechangedattribute-class) ·
+[`SettingOnSelectedAttribute`](#settingonselectedattribute-class) ·
+[`SettingOnChangedAttribute`](#settingonchangedattribute-class) ·
+[`SettingOnEnabledAttribute`](#settingonenabledattribute-class)
+
+Attributes: `AttributeUsageAttribute`
+
+### Constructors
+
+| Name | Description |
+|---|---|
+| `SettingListenerAttribute(String)` | Protected. Passes `settingPath` to the base constructor. |
+
+## `SettingOnValueChangedAttribute` Class
 
 ### Definition
 
@@ -1111,18 +1199,18 @@ changes. Global value settings only. Required method signature:
 `static void M(IValueModSetting<T> setting, T newValue)`.
 
 ```csharp
-public sealed class OnValueChangedAttribute : SettingListenerAttribute
+public sealed class SettingOnValueChangedAttribute : SettingListenerAttribute
 ```
 
-Inheritance: `Object` → `Attribute` → [`SettingListenerAttribute`](#settinglistenerattribute-class) → `OnValueChangedAttribute`
+Inheritance: `Object` → `Attribute` → [`SettingPathAttribute`](#settingpathattribute-class) → [`SettingListenerAttribute`](#settinglistenerattribute-class) → `SettingOnValueChangedAttribute`
 
 ### Constructors
 
 | Name | Description |
 |---|---|
-| `OnValueChangedAttribute(String)` | Initializes the attribute with the setting path. |
+| `SettingOnValueChangedAttribute(String)` | Initializes the attribute with the setting path. |
 
-## `OnSelectedAttribute` Class
+## `SettingOnSelectedAttribute` Class
 
 ### Definition
 
@@ -1135,18 +1223,18 @@ the UI changes. Global and world value settings. Required method signature:
 `static void M(IValueModSetting<T> setting, T newValue)`.
 
 ```csharp
-public sealed class OnSelectedAttribute : SettingListenerAttribute
+public sealed class SettingOnSelectedAttribute : SettingListenerAttribute
 ```
 
-Inheritance: `Object` → `Attribute` → [`SettingListenerAttribute`](#settinglistenerattribute-class) → `OnSelectedAttribute`
+Inheritance: `Object` → `Attribute` → [`SettingPathAttribute`](#settingpathattribute-class) → [`SettingListenerAttribute`](#settinglistenerattribute-class) → `SettingOnSelectedAttribute`
 
 ### Constructors
 
 | Name | Description |
 |---|---|
-| `OnSelectedAttribute(String)` | Initializes the attribute with the setting path. |
+| `SettingOnSelectedAttribute(String)` | Initializes the attribute with the setting path. |
 
-## `OnSettingChangedAttribute` Class
+## `SettingOnChangedAttribute` Class
 
 ### Definition
 
@@ -1159,16 +1247,40 @@ Global settings only, including Color and Binding. Required method signature:
 `static void M(IGlobalModSetting setting)`.
 
 ```csharp
-public sealed class OnSettingChangedAttribute : SettingListenerAttribute
+public sealed class SettingOnChangedAttribute : SettingListenerAttribute
 ```
 
-Inheritance: `Object` → `Attribute` → [`SettingListenerAttribute`](#settinglistenerattribute-class) → `OnSettingChangedAttribute`
+Inheritance: `Object` → `Attribute` → [`SettingPathAttribute`](#settingpathattribute-class) → [`SettingListenerAttribute`](#settinglistenerattribute-class) → `SettingOnChangedAttribute`
 
 ### Constructors
 
 | Name | Description |
 |---|---|
-| `OnSettingChangedAttribute(String)` | Initializes the attribute with the setting path. |
+| `SettingOnChangedAttribute(String)` | Initializes the attribute with the setting path. |
+
+## `SettingOnEnabledAttribute` Class
+
+### Definition
+
+Namespace: `GearsAPI.Attributes`
+Assembly: GearsAPI.dll
+
+Binds a static method to the named setting's `OnEnabled` event
+([`IModSetting`](#imodsetting-interface)), which fires when `Enabled` changes to a different value.
+Declared on `IModSetting`, so it is the one listener that works on every setting, global and world.
+Required method signature: `static void M(IModSetting setting, bool isEnabled)`.
+
+```csharp
+public sealed class SettingOnEnabledAttribute : SettingListenerAttribute
+```
+
+Inheritance: `Object` → `Attribute` → [`SettingPathAttribute`](#settingpathattribute-class) → [`SettingListenerAttribute`](#settinglistenerattribute-class) → `SettingOnEnabledAttribute`
+
+### Constructors
+
+| Name | Description |
+|---|---|
+| `SettingOnEnabledAttribute(String)` | Initializes the attribute with the setting path. |
 
 ## `SettingsSerializationProvider` Class
 

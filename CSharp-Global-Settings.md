@@ -24,7 +24,7 @@ public interface IModGlobalSettings
     IGlobalModSettingsTab GetOrCreateTab(string name, string displayNameKey);
     List<IGlobalModSettingsTab> GetTabs();
     List<IGlobalModSetting> GetAllGlobalSettings();                       // every setting in every tab
-    void RegisterSettingsListeners(Type settingsType);                    // see C# Setting Listeners
+    void BindSettingsClass(Type settingsType);                            // see C# Setting Listeners
     void SaveSettings();                                                  // write the saved settings file now
 }
 
@@ -120,6 +120,8 @@ public interface IModSetting
     bool Enabled { get; set; }        // greys the row out when false
     bool IsChanged { get; }           // SelectedValue differs from SettingValue
     bool IsDefault { get; }           // SettingValue equals DefaultValue
+
+    event OnSettingEnabledEvent OnEnabled;            // raised when Enabled flips
 
     string GetDisplayName();          // Localization.Get(DisplayKey), falling back to Name
     bool HasCaption();
